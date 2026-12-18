@@ -1,0 +1,11 @@
+# Salin menjadi .dev.vars untuk `npm run dev` / `wrangler dev` (jangan di-commit).
+# Nilai di sini menimpa [vars] pada wrangler.toml saat mode lokal.
+ADMIN_USER=admin
+ADMIN_PASS=ganti-dengan-password-anda
+# Disarankan: string acak panjang untuk menandatangani cookie sesi
+SESSION_SECRET=ganti-dengan-string-acak-panjang
+# Opsional: salt hash IP pengunjung
+IP_SALT=ganti-dengan-kata-acak-lain
+# Opsional: Bearer token untuk skrip/curl
+ADMIN_TOKEN=
+ALLOWED_ORIGIN=http://localhost:8000,http://127.0.0.1:8000

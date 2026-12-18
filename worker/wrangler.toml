@@ -1,0 +1,21 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "rakit-inbox"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+# Ganti database_id dengan hasil `npm run db:create`.
+[[d1_databases]]
+binding = "DB"
+database_name = "rakit-inbox"
+database_id = "7004f881-6643-420f-b339-533f6ec0ef77"
+migrations_dir = "migrations"
+
+[vars]
+# Origin yang boleh mengirim brief. Pisahkan dengan koma, atau pakai "*" untuk semua.
+ALLOWED_ORIGIN = "https://iamiqbal.web.id,https://www.iamiqbal.web.id"
+# Rahasia TIDAK ditulis di sini. Pasang lewat `wrangler secret put`:
+#   ADMIN_USER, ADMIN_PASS, SESSION_SECRET  (wajib untuk login /admin)
+#   IP_SALT, ADMIN_TOKEN                    (opsional)
+
+[observability]
+enabled = true

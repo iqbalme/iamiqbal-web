@@ -1,0 +1,22 @@
+{
+  "name": "rakit-inbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Inbox brief proyek untuk situs rakit — Cloudflare Worker + D1, atau Node.js + SQLite di VPS",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create rakit-inbox",
+    "db:migrate": "wrangler d1 migrations apply rakit-inbox --remote",
+    "db:migrate:local": "wrangler d1 migrations apply rakit-inbox --local",
+    "tail": "wrangler tail",
+    "vps": "node --env-file-if-exists=.env server/vps.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

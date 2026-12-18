@@ -1,0 +1,95 @@
+# Rakit — Website Jasa Pembuatan Aplikasi
+
+Website statis (HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa build step) untuk jasa pembuatan **aplikasi desktop, website, dan aplikasi Android**. Tema gelap editorial dengan aksen hijau limau, satu halaman penuh dengan navigasi anchor.
+
+## Struktur
+
+```
+.
+├── index.html              # Seluruh halaman: hero, layanan, portofolio, proses, kontak, footer, lightbox
+├── 404.html                # Halaman error
+├── assets/
+│   ├── css/style.css       # Semua gaya (tema, komponen, lightbox, responsif)
+│   ├── js/main.js          # Reveal, menu mobile, filter, lightbox, formulir brief
+│   └── img/                # 32 gambar contoh portofolio (SVG)
+│       ├── web-arunika-1..4.svg
+│       ├── web-tokorasa-1..4.svg
+│       ├── web-sagara-1..4.svg
+│       ├── web-jurnal-mengajar-1..4.svg
+│       ├── web-ikatan-alumni-1..4.svg
+│       ├── android-uslub-araby-1..4.svg
+│       ├── android-dapursehat-1..4.svg
+│       └── android-kasira-1..4.svg
+├── worker/                 # Backend inbox brief, folder terpisah (Cloudflare Worker ATAU VPS)
+│   ├── src/index.js        # API: POST /api/brief, inbox admin, status read/unread
+│   ├── src/admin.js        # Halaman inbox admin (/admin)
+│   ├── server/vps.mjs      # Server Node.js + SQLite untuk VPS
+│   ├── migrations/         # Skema tabel (D1 / SQLite)
+│   ├── wrangler.toml       # konfigurasi Cloudflare Worker
+│   ├── .env.example        # konfigurasi versi VPS (langsung via Node.js)
+│   ├── package.json
+│   ├── guide.md            # Panduan langkah demi langkah install di Cloudflare Worker / VPS
+│   └── README.md           # Referensi teknis + penyambungan ke formulir
+├── CNAME                   # iamiqbal.web.id
+├── robots.txt
+├── sitemap.xml
+├── .nojekyll
+├── guide.md                # Panduan langkah demi langkah install & deploy ke GitHub Pages
+└── README.md
+```
+
+## Bagian halaman
+
+| Bagian | Isi |
+| --- | --- |
+| Hero | Judul, ringkasan layanan, statistik, kolase contoh tampilan web + Android |
+| Layanan | Aplikasi Desktop, Website & Web App, Aplikasi Android, plus layanan pendukung |
+| Portofolio | 8 proyek (5 website, 3 aplikasi Android), filter kategori, galeri 4 gambar per proyek |
+| Proses | 4 tahap kerja dan prinsip kerja |
+| Kontak | Email, WhatsApp (+62 856-9657-5792), jam kerja, formulir brief yang dikirim ke inbox Worker (cadangan: mailto) |
+| Footer | Navigasi, layanan, kontak |
+
+## Portofolio & lightbox
+
+- Setiap kartu proyek memiliki 1 gambar sampul dan 4 thumbnail.
+- Semua tombol gambar memakai atribut `data-lightbox="<nama-proyek>"`, `data-src`, `data-title`, `data-caption`, dan `data-tag`.
+- Klik gambar mana pun → lightbox terbuka pada gambar tersebut. Navigasi: tombol ← →, tombol panah keyboard, tombol thumbnail, atau geser (swipe) di layar sentuh. Tutup dengan tombol ✕, klik latar, atau `Esc`.
+- Gambar adalah **mockup SVG** (bukan tangkapan layar aplikasi nyata) dan seluruh proyek bersifat contoh/fiktif.
+- Menambah proyek baru: salin satu blok `<article class="project" data-cat="web|android">` di `index.html`, ganti `data-lightbox` dan `data-src`/`data-title`/`data-caption`, lalu tambahkan berkas gambarnya di `assets/img/`.
+
+## Kustomisasi
+
+- **Kontak:** `admin@iamiqbal.web.id` dan `https://wa.me/6285696575792` (ada di `index.html` dan `assets/js/main.js` pada bagian formulir brief).
+- **Endpoint brief:** isi atribut `data-endpoint` pada `<form id="briefForm">` di `index.html` dengan URL Worker, mis. `https://rakit-inbox.<subdomain>.workers.dev/api/brief`. Lihat `worker/README.md` untuk langkah deploy. Selama kosong, formulir otomatis memakai `mailto:`.
+- **Warna & font:** semua token ada di `:root` pada `assets/css/style.css` (`--lime`, `--bg`, `--surface`, dst.).
+- **Teks & angka statistik:** langsung di `index.html`.
+- **Meta/SEO:** perbarui `<title>`, `<meta name="description">`, dan `sitemap.xml`/`robots.txt` bila domain berubah.
+
+## Menjalankan
+
+Cukup buka `index.html` di peramban, atau jalankan server statis lokal:
+
+```bash
+npx serve .
+# atau
+python -m http.server 8080
+```
+
+## Deploy ke GitHub Pages
+
+Panduan lengkap langkah demi langkah (dari `git init` sampai domain + HTTPS aktif) ada di [`guide.md`](guide.md). Ringkasnya:
+
+1. Push seluruh berkas ke branch `main`.
+2. Settings → Pages → Source: `Deploy from a branch` → `main` / `/ (root)`.
+3. Untuk domain kustom, isi `CNAME` dan atur DNS sesuai penyedia domain, lalu centang **Enforce HTTPS**.
+4. Setelah backend `worker/` di-deploy, isi `data-endpoint` di `index.html` (lihat [`worker/guide.md`](worker/guide.md)).
+
+## Catatan
+
+- Tanpa dependensi JavaScript; animasi memakai IntersectionObserver dan menghormati `prefers-reduced-motion`.
+- Font dimuat dari Google Fonts (Bricolage Grotesque, Inter Tight, JetBrains Mono).
+- Formulir kontak mengirim brief ke backend `worker/` (Cloudflare Worker + D1) dan masuk ke inbox admin dengan status belum dibaca / sudah dibaca. Selama `data-endpoint` belum diisi, formulir memakai cadangan membuka aplikasi email pengunjung.
+
+## Lisensi
+
+MIT.
