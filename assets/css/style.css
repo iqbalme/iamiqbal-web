@@ -267,6 +267,7 @@ h1,h2,h3,h4{font-family:var(--font-display);text-wrap:balance}
 .field label{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .field input,.field select,.field textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#0d0f13;border:1px solid var(--line-2);border-radius:12px;padding:13px 15px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
 .field textarea{min-height:124px;resize:vertical;line-height:1.6}
+.field-hint{font-size:12px;color:#666a73;line-height:1.55;margin-top:-2px}
 .field input::placeholder,.field textarea::placeholder{color:#666a73}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(214,242,75,.65);box-shadow:0 0 0 4px rgba(214,242,75,.12);background:#101318}
 .field input.invalid,.field textarea.invalid{border-color:rgba(255,138,92,.75);box-shadow:0 0 0 4px rgba(255,138,92,.12)}
