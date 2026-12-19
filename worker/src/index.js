@@ -451,6 +451,30 @@ async function handleDelete(id, env) {
   return json({ ok: true });
 }
 
+const BULK_DELETE_MAX = 100;
+
+async function handleBulkDelete(request, env) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: 'Format data tidak dikenali.' }, 400);
+  }
+  if (!Array.isArray(body?.ids)) {
+    return json({ ok: false, error: 'Daftar id tidak valid.' }, 422);
+  }
+  const ids = [...new Set(body.ids.map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0))];
+  if (!ids.length) {
+    return json({ ok: false, error: 'Pilih minimal satu brief untuk dihapus.' }, 422);
+  }
+  if (ids.length > BULK_DELETE_MAX) {
+    return json({ ok: false, error: `Maksimal ${BULK_DELETE_MAX} brief per permintaan hapus massal.` }, 413);
+  }
+  const placeholders = ids.map(() => '?').join(', ');
+  const res = await env.DB.prepare(`DELETE FROM messages WHERE id IN (${placeholders})`).bind(...ids).run();
+  return json({ ok: true, deleted: Number(res.meta?.changes || 0) });
+}
+
 /* ---------- email: Cloudflare Email Routing → Email Worker ---------- */
 
 function htmlToText(html) {
@@ -687,6 +711,12 @@ export default {
 
         if (pathname === '/api/inbox' && method === 'GET') {
           const res = await handleList(url, env);
+          for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+          return res;
+        }
+
+        if (pathname === '/api/inbox' && method === 'DELETE') {
+          const res = await handleBulkDelete(request, env);
           for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
           return res;
         }

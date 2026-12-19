@@ -279,6 +279,7 @@ Lalu endpoint di formulir menjadi `https://api.iamiqbal.web.id/api/brief`.
 | `POST` | `/api/logout` | same-origin | Menghapus cookie sesi. |
 | `GET` | `/api/session` | cookie | Cek sesi aktif: `{ ok: true, user }` atau 401. |
 | `GET` | `/api/inbox?status=all\|unread\|read&q=&limit=&offset=` | sesi admin | Daftar brief (terbaru dulu) + jumlah total/belum dibaca/hari ini. |
+| `DELETE` | `/api/inbox` | sesi admin | Hapus massal. Body `{ "ids": [1, 2, 3] }` (maks. 100 id per permintaan, duplikat diabaikan). Membalas `{ ok: true, deleted: n }`. |
 | `GET` | `/api/inbox/:id` | sesi admin | Detail satu brief. |
 | `PATCH` | `/api/inbox/:id` | sesi admin | Body `{ "status": "read" }` atau `{ "status": "unread" }`. |
 | `DELETE` | `/api/inbox/:id` | sesi admin | Hapus brief. |

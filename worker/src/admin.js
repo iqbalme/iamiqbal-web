@@ -66,9 +66,16 @@ a{color:inherit}
 .tab.on{background:var(--lime);border-color:var(--lime);color:#0b0c0e}
 .tab em{font-style:normal;font-family:var(--mono);font-size:10.5px;opacity:.75}
 .list{overflow-y:auto;min-height:0}
-.item{display:grid;grid-template-columns:10px 1fr auto;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:15px 16px 15px 14px;transition:background .18s;position:relative}
+.item{display:grid;grid-template-columns:10px 1fr auto;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:15px 16px 15px 14px;transition:background .18s;position:relative;cursor:pointer}
 .item:hover{background:var(--panel2)}
+.item:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
 .item.on{background:#171b21}
+.item.picked{background:rgba(214,242,75,.07)}
+.pick{width:15px;height:15px;margin:2px 0 0;accent-color:var(--lime);cursor:pointer;align-self:start;flex-shrink:0}
+.bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.pick-all{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--soft);cursor:pointer;user-select:none}
+.pick-all input{width:15px;height:15px;accent-color:var(--lime);cursor:pointer;margin:0}
+.bulk-count{font-family:var(--mono);font-size:10.5px;color:var(--mute);letter-spacing:.04em;margin-right:auto}
 .item.on::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--lime)}
 .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;background:transparent;border:1.5px solid var(--line2)}
 .item.unread .dot{background:var(--lime);border-color:var(--lime);box-shadow:0 0 0 3px rgba(214,242,75,.14)}
@@ -166,6 +173,11 @@ a{color:inherit}
           <button class="tab" type="button" data-status="unread" role="tab" aria-selected="false">Belum dibaca <em id="cUnread">0</em></button>
           <button class="tab" type="button" data-status="read" role="tab" aria-selected="false">Sudah dibaca <em id="cRead">0</em></button>
         </div>
+        <div class="bulk" id="bulkBar">
+          <label class="pick-all"><input type="checkbox" id="pickAll"> Pilih semua</label>
+          <span class="bulk-count" id="bulkCount">Pilih untuk menghapus massal</span>
+          <button class="btn btn-sm btn-danger" type="button" id="bulkDeleteBtn" disabled>Hapus terpilih</button>
+        </div>
       </div>
       <div class="list" id="list"></div>
       <div style="padding:10px 14px;border-top:1px solid var(--line);text-align:center">
@@ -194,7 +206,7 @@ a{color:inherit}
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
-  var STATE = { authed: false, status: 'all', q: '', items: [], counts: { total: 0, unread: 0, read: 0, today: 0 }, total: 0, hasMore: false, selected: null, open: null, openName: '', busy: false };
+  var STATE = { authed: false, status: 'all', q: '', items: [], counts: { total: 0, unread: 0, read: 0, today: 0 }, total: 0, hasMore: false, selected: null, open: null, openName: '', picked: {}, busy: false };
   var PAGE = 20;
 
   function esc(v) {
@@ -263,7 +275,7 @@ a{color:inherit}
 
   function showLogin(msg) {
     STATE.authed = false;
-    STATE.items = []; STATE.selected = null; STATE.open = null; STATE.hasMore = false; STATE.total = 0;
+    STATE.items = []; STATE.selected = null; STATE.open = null; STATE.hasMore = false; STATE.total = 0; STATE.picked = {};
     STATE.counts = { total: 0, unread: 0, read: 0, today: 0 };
     resetFilters();
     $('#app').hidden = true; $('#login').hidden = false;
@@ -315,6 +327,10 @@ a{color:inherit}
     return api('/api/inbox' + qs).then(function (data) {
       STATE.items = reset ? data.items : STATE.items.concat(data.items);
       STATE.total = data.total; STATE.counts = data.counts; STATE.hasMore = STATE.items.length < data.total;
+      // buang pilihan yang sudah tidak ada di daftar (mis. terhapus / keluar dari filter)
+      var present = {};
+      STATE.items.forEach(function (it) { present[it.id] = true; });
+      Object.keys(STATE.picked).forEach(function (k) { if (!present[k]) delete STATE.picked[k]; });
       renderStats(); renderList();
     }).catch(fail);
   }
@@ -326,6 +342,24 @@ a{color:inherit}
     document.title = (c.unread ? '(' + c.unread + ') ' : '') + 'Inbox Brief — rakit';
   }
 
+  function pickedIds() {
+    return Object.keys(STATE.picked).filter(function (k) { return STATE.picked[k]; }).map(Number);
+  }
+
+  function updateBulk() {
+    var ids = pickedIds();
+    var loaded = STATE.items.length;
+    var pickedLoaded = STATE.items.filter(function (it) { return !!STATE.picked[it.id]; }).length;
+    $('#bulkCount').textContent = ids.length ? ids.length + ' dipilih' : 'Pilih untuk menghapus massal';
+    var del = $('#bulkDeleteBtn');
+    del.disabled = ids.length === 0 || STATE.busy;
+    del.textContent = ids.length ? 'Hapus terpilih (' + ids.length + ')' : 'Hapus terpilih';
+    var all = $('#pickAll');
+    all.disabled = loaded === 0 || STATE.busy;
+    all.checked = loaded > 0 && pickedLoaded === loaded;
+    all.indeterminate = pickedLoaded > 0 && pickedLoaded < loaded;
+  }
+
   function renderList() {
     var list = $('#list');
     if (!STATE.items.length) {
@@ -333,30 +367,60 @@ a{color:inherit}
     } else {
       list.innerHTML = STATE.items.map(function (it) {
         var unread = it.status === 'unread';
-        return '<button type="button" class="item ' + (unread ? 'unread' : '') + (STATE.selected === it.id ? ' on' : '') + '" data-id="' + it.id + '">' +
+        var picked = !!STATE.picked[it.id];
+        return '<div class="item ' + (unread ? 'unread ' : '') + (STATE.selected === it.id ? 'on ' : '') + (picked ? 'picked' : '') + '" role="button" tabindex="0" data-id="' + it.id + '">' +
           '<span class="dot" aria-hidden="true"></span>' +
           '<span style="min-width:0">' +
             '<span class="item-top"><span class="item-name">' + esc(it.name) + '</span></span>' +
             '<span class="item-sub"><span class="pill">' + esc(it.project_type) + '</span><span class="item-time" style="margin-left:auto">' + esc(timeAgo(it.created_at)) + '</span></span>' +
             '<span class="item-preview">' + esc((it.subject ? it.subject + ' — ' : '') + it.message) + '</span>' +
           '</span>' +
-        '</button>';
+          '<input class="pick" type="checkbox" data-id="' + it.id + '" aria-label="Pilih ' + esc(it.name) + '"' + (picked ? ' checked' : '') + '>' +
+        '</div>';
       }).join('');
     }
     $('#loadMore').hidden = !STATE.hasMore;
     $('#listInfo').textContent = STATE.items.length ? 'Menampilkan ' + STATE.items.length + ' dari ' + STATE.total : '';
+    updateBulk();
   }
 
   $('#list').addEventListener('click', function (e) {
+    if (e.target.closest('.pick')) return;
     var btn = e.target.closest('.item'); if (!btn) return;
     openItem(Number(btn.dataset.id));
   });
+
+  $('#list').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target.closest('.pick')) return;
+    var btn = e.target.closest('.item'); if (!btn) return;
+    e.preventDefault();
+    openItem(Number(btn.dataset.id));
+  });
+
+  $('#list').addEventListener('change', function (e) {
+    var pick = e.target.closest('.pick'); if (!pick) return;
+    var id = Number(pick.dataset.id);
+    if (pick.checked) STATE.picked[id] = true; else delete STATE.picked[id];
+    var item = pick.closest('.item');
+    if (item) item.classList.toggle('picked', pick.checked);
+    updateBulk();
+  });
+
+  $('#pickAll').addEventListener('change', function (e) {
+    var on = e.target.checked;
+    STATE.items.forEach(function (it) { if (on) STATE.picked[it.id] = true; else delete STATE.picked[it.id]; });
+    renderList();
+  });
+
+  $('#bulkDeleteBtn').addEventListener('click', function () { removePicked(); });
 
   $('#loadMore').addEventListener('click', function () { loadList(false); });
 
   $('#tabs').addEventListener('click', function (e) {
     var tab = e.target.closest('.tab'); if (!tab) return;
     STATE.status = tab.dataset.status;
+    STATE.picked = {};
     $$('#tabs .tab').forEach(function (t) { var on = t === tab; t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
     loadList(true);
   });
@@ -365,7 +429,7 @@ a{color:inherit}
   $('#searchInput').addEventListener('input', function (e) {
     clearTimeout(searchTimer);
     var v = e.target.value.trim();
-    searchTimer = setTimeout(function () { STATE.q = v; loadList(true); }, 280);
+    searchTimer = setTimeout(function () { STATE.q = v; STATE.picked = {}; loadList(true); }, 280);
   });
 
   /* ---------- detail ---------- */
@@ -460,11 +524,45 @@ a{color:inherit}
   function removeItem(id) {
     if (!confirm('Hapus brief ini? Tindakan ini tidak bisa dibatalkan.')) return;
     api('/api/inbox/' + id, { method: 'DELETE' }).then(function () {
-      STATE.selected = null; STATE.open = null;
+      STATE.selected = null; STATE.open = null; delete STATE.picked[id];
       toast('Brief dihapus');
       renderDetail();
       loadList(true);
     }).catch(fail);
+  }
+
+  function removePicked() {
+    var ids = pickedIds();
+    if (!ids.length || STATE.busy) return;
+    if (!confirm('Hapus ' + ids.length + ' brief terpilih? Tindakan ini tidak bisa dibatalkan.')) return;
+    STATE.busy = true;
+    updateBulk();
+    var chunks = [];
+    for (var i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
+    var deleted = 0;
+    var chain = Promise.resolve();
+    chunks.forEach(function (chunk) {
+      chain = chain.then(function () {
+        return api('/api/inbox', { method: 'DELETE', body: { ids: chunk } }).then(function (data) {
+          deleted += Number(data.deleted || 0);
+        });
+      });
+    });
+    chain.then(function () {
+      if (STATE.selected && ids.indexOf(STATE.selected) >= 0) { STATE.selected = null; STATE.open = null; }
+      STATE.picked = {};
+      toast(deleted + ' brief dihapus');
+      renderDetail();
+      return loadList(true);
+    }).catch(function (err) {
+      STATE.picked = {};
+      loadList(true);
+      fail(err);
+    }).then(function () {
+      STATE.busy = false;
+      updateBulk();
+      if (STATE.items.length) renderList();
+    });
   }
 
   document.addEventListener('keydown', function (e) {
