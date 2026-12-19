@@ -3,7 +3,7 @@
 //
 // Jalankan: node server/vps.mjs   (atau: npm run vps)
 import http from 'node:http';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
@@ -38,7 +38,27 @@ if (ADMIN_PASS.length < 8) {
 mkdirSync(dirname(DB_PATH), { recursive: true });
 const sqlite = new DatabaseSync(DB_PATH);
 sqlite.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
-sqlite.exec(readFileSync(resolve(ROOT, 'migrations', '0001_init.sql'), 'utf8'));
+
+// Jalankan semua migrasi di migrations/ yang belum pernah diterapkan (urut nama berkas).
+sqlite.exec(
+  "CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))"
+);
+const appliedMigrations = new Set(
+  sqlite.prepare('SELECT name FROM _migrations').all().map((row) => row.name)
+);
+const migrationsDir = resolve(ROOT, 'migrations');
+for (const file of readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort()) {
+  if (appliedMigrations.has(file)) continue;
+  try {
+    sqlite.exec(readFileSync(resolve(migrationsDir, file), 'utf8'));
+  } catch (err) {
+    const msg = String(err && err.message ? err.message : err);
+    // Kolom yang sudah ditambahkan manual / sisa percobaan sebelumnya: lanjutkan.
+    if (!/duplicate column name/i.test(msg)) throw err;
+  }
+  sqlite.prepare('INSERT OR IGNORE INTO _migrations (name) VALUES (?)').run(file);
+  console.log(`[rakit-inbox] migrasi diterapkan: ${file}`);
+}
 
 class Statement {
   constructor(sql) {

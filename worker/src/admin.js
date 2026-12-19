@@ -22,7 +22,7 @@ a{color:inherit}
 /* ---------- login ---------- */
 .login{min-height:100%;display:grid;place-items:center;padding:24px}
 .login-card{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;gap:14px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
 .brand i{width:9px;height:9px;border-radius:50%;background:var(--lime);display:inline-block}
 .login-card h1{margin:6px 0 0;font-size:24px;font-weight:600;letter-spacing:-.02em}
 .login-card p{margin:0;color:var(--soft);font-size:13.5px}
@@ -143,7 +143,7 @@ a{color:inherit}
 
 <section class="shell" id="app" hidden>
   <header class="top">
-    <div class="brand"><span>rakit</span><i></i></div>
+    <a class="brand" href="/admin" title="Muat ulang inbox"><span>rakit</span><i></i></a>
     <span class="sep">/</span>
     <span class="where">Inbox brief</span>
     <div class="top-stats">
@@ -160,7 +160,7 @@ a{color:inherit}
   <div class="main" id="main">
     <aside class="side">
       <div class="side-tools">
-        <div class="search"><input id="searchInput" type="search" placeholder="Cari nama, pesan, atau kontak…" aria-label="Cari pesan"></div>
+        <div class="search"><input id="searchInput" type="search" placeholder="Cari nama, subjek, pesan, atau kontak…" aria-label="Cari pesan"></div>
         <div class="tabs" id="tabs" role="tablist">
           <button class="tab on" type="button" data-status="all" role="tab" aria-selected="true">Semua <em id="cAll">0</em></button>
           <button class="tab" type="button" data-status="unread" role="tab" aria-selected="false">Belum dibaca <em id="cUnread">0</em></button>
@@ -338,7 +338,7 @@ a{color:inherit}
           '<span style="min-width:0">' +
             '<span class="item-top"><span class="item-name">' + esc(it.name) + '</span></span>' +
             '<span class="item-sub"><span class="pill">' + esc(it.project_type) + '</span><span class="item-time" style="margin-left:auto">' + esc(timeAgo(it.created_at)) + '</span></span>' +
-            '<span class="item-preview">' + esc(it.message) + '</span>' +
+            '<span class="item-preview">' + esc((it.subject ? it.subject + ' — ' : '') + it.message) + '</span>' +
           '</span>' +
         '</button>';
       }).join('');
@@ -418,6 +418,7 @@ a{color:inherit}
       '</div>' +
       '<div class="d-msg">' + esc(item.message) + '</div>' +
       '<div class="d-foot">' +
+        (item.subject ? '<div><b>Subjek:</b> ' + esc(item.subject) + '</div>' : '') +
         (item.contact ? '<div><b>Kontak:</b> ' + esc(item.contact) + '</div>' : '<div><b>Kontak:</b> tidak dicantumkan</div>') +
         '<div><b>Diterima:</b> ' + esc(fullDate(item.created_at)) + (item.read_at ? ' · <b>Dibaca:</b> ' + esc(fullDate(item.read_at)) : '') + '</div>' +
         (item.source ? '<div><b>Sumber:</b> ' + esc(item.source) + '</div>' : '') +

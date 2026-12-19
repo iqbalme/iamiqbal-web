@@ -8,7 +8,7 @@ Pilih **salah satu** jalur:
 | [A. Cloudflare Worker](#a-cloudflare-worker-d1) | Tidak punya server, ingin gratis & tanpa perawatan | Cloudflare D1 | Gratis (paket Free) |
 | [B. VPS (Node.js + SQLite)](#b-vps-nodejs--sqlite) | Sudah punya VPS, ingin data di server sendiri | file `data/rakit-inbox.db` | sesuai VPS |
 
-Kode API, halaman `/admin`, dan cara login **sama persis** di kedua jalur.
+Kode API, halaman `/admin`, dan cara login **sama persis** di kedua jalur. Menangkap email masuk lewat Cloudflare Email Routing hanya tersedia di jalur Cloudflare — lihat [bagian C](#c-tangkap-email-masuk-via-email-routing-khusus-cloudflare).
 
 **Isi folder `worker/`:**
 
@@ -531,6 +531,150 @@ Salin folder backup ke luar VPS secara berkala (mis. `scp`, rclone, atau penyimp
 
 ---
 
+## C. Tangkap email masuk via Email Routing (khusus Cloudflare)
+
+Selain brief dari formulir situs, Worker bisa menampung **email masuk** ke inbox `/admin` yang sama. Fitur ini hanya tersedia di jalur **Cloudflare Worker** (tidak berjalan di VPS).
+
+Alurnya: pengunjung mengirim email ke alamat domain (mis. `admin@iamiqbal.web.id`) → aturan **Email Routing** meneruskan ke Worker `rakit-inbox` → Worker membaca isi email (pakai pustaka `postal-mime`) → disimpan ke tabel `messages` dengan label **Email masuk**, subjek, dan alamat pengirim sebagai kontak. Di `/admin` tampil seperti brief biasa, lengkap dengan tombol **Balas via email**.
+
+Yang disimpan: nama & alamat pengirim, subjek, isi teks email, alamat tujuan, waktu masuk. **Lampiran tidak disimpan** — hanya nama berkasnya yang dicantumkan di isi pesan.
+
+### C.0 Prasyarat
+
+- Domain `iamiqbal.web.id` memakai **nameserver Cloudflare** (record DNS boleh *DNS only* / awan abu-abu — Email Routing tetap jalan). Kalau nameserver bukan Cloudflare, Email Routing tidak bisa diaktifkan.
+- Worker sudah di-deploy dengan kode terbaru (`npm run deploy`) — pastikan `src/index.js` sudah berisi handler `email()`.
+- Migrasi kolom `subject` sudah dijalankan:
+
+  ```bash
+  npm run db:migrate
+  ```
+
+  (Jika database lokal juga ingin ikut: `npm run db:migrate:local`.)
+
+### C.1 Aktifkan Email Routing
+
+1. Cloudflare Dashboard → pilih domain `iamiqbal.web.id` → menu **Email** → **Email Routing**.
+2. Klik **Get started** / **Enable Email Routing**.
+3. Tambahkan **destination address** (email pribadi Anda, mis. Gmail) lalu klik link verifikasi yang dikirim Cloudflare.
+4. Saat diminta menambahkan DNS record, biarkan Cloudflare menambahkan record **MX** dan **TXT (SPF)**. Jika sebelumnya sudah ada MX lain di domain itu, hapus agar email tidak salah arah.
+
+### C.2 Arahkan email ke Worker
+
+Di **Email Routing → Routing rules**:
+
+- **Catch-all address** (menangkap semua alamat di domain, mis. `admin@`, `halo@`, dst.) → **Edit** → Action: **Send to a Worker** → Worker: `rakit-inbox` → **Save**.
+- Atau, bila hanya ingin alamat tertentu: **Custom addresses** → **Create address** → `admin@iamiqbal.web.id` → Action: **Send to a Worker** → `rakit-inbox`.
+
+> Jika memakai *Catch-all*, semua email ke alamat apa pun di `@iamiqbal.web.id` ikut masuk inbox. Batasi daftar tujuan yang diterima dengan `EMAIL_ALLOWED_TO` (bagian C.3) bila perlu.
+
+**Alternatif: atur lewat `wrangler.toml` (tanpa dashboard).** Wrangler 4.113+ bisa membuat/menyelaraskan routing rule otomatis saat deploy. Tambahkan di `wrangler.toml` (bagian atas, bukan di dalam `[vars]`):
+
+```toml
+# satu atau beberapa alamat
+addresses = ["admin@iamiqbal.web.id", "halo@iamiqbal.web.id"]
+# atau tangkap semua alamat di domain (khusus apex, bukan subdomain):
+# addresses = ["*@iamiqbal.web.id"]
+```
+
+Lalu jalankan `npm run deploy`. Wrangler akan menampilkan rencana perubahan rule; jika ada rule lama dengan pengaturan sama, Wrangler menawarkan untuk mengambil alih (ketik `y`). Jika `addresses` tidak ditulis, Wrangler tidak mengubah rule apa pun. Jangan menulis `addresses = []` karena itu akan menghapus semua rule yang dikelola Worker ini.
+
+**Jika dashboard menolak dengan pesan `A routing rule with these settings already exists`** padahal daftar rule terlihat kosong: rule dengan pengaturan itu sebenarnya sudah ada di sisi Cloudflare. Cek lewat API (butuh Zone ID dari halaman Overview domain dan API Token dengan izin *Zone → Email Routing Rules: Edit* + *Zone: Read*):
+
+```powershell
+$env:CF_TOKEN = "token-anda"
+$zone = "zone-id-anda"
+curl.exe -s "https://api.cloudflare.com/client/v4/zones/$zone/email/routing/rules" -H "Authorization: Bearer $env:CF_TOKEN"
+curl.exe -s "https://api.cloudflare.com/client/v4/zones/$zone/email/routing/rules/catch_all" -H "Authorization: Bearer $env:CF_TOKEN"
+```
+
+Rule yang sudah ada (termasuk catch-all atau rule nonaktif) akan muncul di JSON. Kalau memang sudah mengarah ke Worker `rakit-inbox`, tidak perlu dibuat lagi — langsung uji dengan mengirim email. Kalau ingin dihapus, ambil `id` rule lalu:
+
+```powershell
+curl.exe -s -X DELETE "https://api.cloudflare.com/client/v4/zones/$zone/email/routing/rules/<RULE_ID>" -H "Authorization: Bearer $env:CF_TOKEN"
+```
+
+Cara paling rapi: pakai `addresses` di `wrangler.toml` di atas agar Wrangler yang menyelaraskan rule yang ada.
+
+### C.3 Opsional: batasi tujuan / teruskan salinan
+
+Tambahkan ke `wrangler.toml` bagian `[vars]`, lalu `npm run deploy`:
+
+```toml
+[vars]
+ALLOWED_ORIGIN = "https://iamiqbal.web.id,https://www.iamiqbal.web.id"
+# Hanya alamat tujuan ini yang disimpan ke inbox (pisahkan koma, huruf kecil). Hapus baris = semua diterima.
+EMAIL_ALLOWED_TO = "admin@iamiqbal.web.id"
+# Teruskan salinan email ke alamat ini (harus sudah terverifikasi sebagai destination di Email Routing).
+# Kosongkan / hapus baris bila tidak perlu.
+EMAIL_FORWARD_TO = "email-pribadi-anda@gmail.com"
+```
+
+Dengan `EMAIL_FORWARD_TO`, email tetap masuk ke inbox pribadi Anda sekaligus tercatat di `/admin`. Tanpa itu, email hanya tersimpan di `/admin`.
+
+### C.4 Uji coba
+
+**Di Cloudflare (setelah `npm run deploy`):**
+
+1. Kirim email dari akun lain ke `admin@iamiqbal.web.id` dengan subjek dan isi bebas.
+2. Buka `https://rakit-inbox.webcracking.workers.dev/admin` (atau domain backend Anda).
+3. Email muncul di daftar dengan label **Email masuk**, nama pengirim sebagai judul, subjek di baris cuplikan, dan tombol **Balas via email** di detail. Bagian **Sumber** menampilkan `email → admin@iamiqbal.web.id`.
+4. Pantau log: `npm run tail` → cari baris `rakit-inbox email: tersimpan #...`.
+
+**Uji lokal dengan `wrangler dev` (endpoint uji email bawaan Wrangler):**
+
+```bash
+npm run db:migrate:local
+npm run dev
+```
+
+Di terminal lain, siapkan berkas `sample.eml` (wajib ada header `Message-ID`, `From`, `To`, `Subject`):
+
+```eml
+From: Budi <budi@example.com>
+To: admin@iamiqbal.web.id
+Subject: Permintaan pembuatan website toko
+Message-ID: <test-001@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="UTF-8"
+
+Halo, saya mau membuat website toko online.
+```
+
+Lalu kirim ke server lokal:
+
+```powershell
+# PowerShell
+curl.exe -X POST "http://127.0.0.1:8787/cdn-cgi/handler/email?from=budi@example.com&to=admin@iamiqbal.web.id" -H "content-type: message/rfc822" --data-binary "@sample.eml"
+
+# Linux / macOS / Git Bash (sama, cukup ganti curl.exe -> curl)
+```
+
+Buka `http://127.0.0.1:8787/admin` untuk melihat hasilnya.
+
+### C.5 Batasan
+
+| Hal | Keterangan |
+|---|---|
+| Ukuran email | Maksimal 20 MB (di atas itu ditolak otomatis; batas Cloudflare 25 MiB). |
+| Lampiran | Tidak disimpan. Hanya nama berkas + jumlahnya yang ditulis di isi pesan. Minta pengirim mengirim link (Google Drive/Dropbox) atau pakai `EMAIL_FORWARD_TO` untuk menerima lampirannya. |
+| Email HTML saja | Diubah otomatis menjadi teks biasa agar mudah dibaca di inbox. |
+| Rate limit | Maksimal 40 email per pengirim per 10 menit; lebih dari itu ditolak. |
+| Alamat tujuan | Semua alamat di domain ikut tertangkap bila memakai Catch-all. Batasi lewat `EMAIL_ALLOWED_TO`. |
+| VPS | Tidak didukung — handler email hanya jalan di Cloudflare Worker. |
+
+### C.6 Troubleshooting email
+
+| Gejala | Penyebab & solusi |
+|---|---|
+| Email dikirim tapi tidak muncul di `/admin` | Pastikan Worker sudah di-deploy ulang (`npm run deploy`), aturan routing berstatus **Send to a Worker** → `rakit-inbox`, dan domain memakai nameserver Cloudflare. Cek log `npm run tail`. |
+| Balasan **Mail Delivery Subsystem — Address not found** (550 5.1.1) | Email ditolak MX Cloudflare sebelum sampai ke Worker: tidak ada rule aktif yang cocok. Pastikan **Catch-all rule** di dashboard (Compute → Email Service → Email Routing → Routing Rules) berstatus **Active** dengan Action *Send to a Worker* → `rakit-inbox`, atau rule alamat kustom untuk alamat tujuan tersebut ada dan aktif. Jika memakai `addresses` di `wrangler.toml`, pastikan `npm run deploy` benar-benar selesai (konfirmasi takeover dijawab `y`) lalu cek lewat API `email/routing/rules/catch_all` bahwa `enabled: true` dan action `worker` → `rakit-inbox`. Kirim ke alamat apex (`admin@iamiqbal.web.id`, bukan `@www.iamiqbal.web.id` atau subdomain lain). Cek `npm run tail`: jika tidak ada log `rakit-inbox email:` sama sekali, email berhenti di routing, bukan di Worker. |
+| Log menampilkan error kolom `subject` | Migrasi belum dijalankan: `npm run db:migrate` lalu kirim ulang email. Worker tetap menyimpan email tanpa kolom subject sebagai cadangan, tapi sebaiknya migrasi tetap dijalankan. |
+| Email ditolak / bounce | Alamat tujuan tidak ada di `EMAIL_ALLOWED_TO`, ukuran > 20 MB, atau pengirim melebihi 40 email / 10 menit. |
+| Ingin salinan di Gmail | Isi `EMAIL_FORWARD_TO` dengan alamat yang sudah terverifikasi di Email Routing, lalu deploy ulang. |
+| Lampiran tidak ada di detail | Memang tidak disimpan. Hanya nama berkas yang dicatat; gunakan `EMAIL_FORWARD_TO` atau minta pengirim mengirim link. |
+
+---
+
 ## Sambungkan formulir situs ke backend
 
 Setelah backend punya alamat publik (`https://rakit-inbox.<subdomain>.workers.dev` atau `https://api.iamiqbal.web.id`):
@@ -598,3 +742,4 @@ npm run vps                           # uji: curl http://127.0.0.1:8787/
 - [ ] `data-endpoint` di `index.html` sudah diisi URL backend dan situs sudah diunggah ulang
 - [ ] `.env` tidak ikut ter-commit / terbagikan; `ADMIN_PASS` sudah diganti jika perlu
 - [ ] (VPS) `data/rakit-inbox.db` masuk jadwal backup
+- [ ] (Cloudflare, opsional) Email ke domain masuk ke inbox `/admin` dengan label **Email masuk** dan subjeknya (bagian C)

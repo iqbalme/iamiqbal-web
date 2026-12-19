@@ -1,3 +1,4 @@
+import PostalMime from 'postal-mime';
 import ADMIN_HTML from './admin.js';
 
 const JSON_HEADERS = {
@@ -19,6 +20,16 @@ const LIMITS = {
 const RATE = { max: 5, windowMinutes: 10 };
 const PAGE_SIZE_DEFAULT = 20;
 const PAGE_SIZE_MAX = 50;
+
+const EMAIL_LIMITS = {
+  rawBytes: 20 * 1024 * 1024, // 20 MB; batas Cloudflare 25 MiB
+  subject: 200,
+  message: 20000,
+  fromName: 120,
+  rateMax: 40, // per pengirim per 10 menit
+  rateWindowMinutes: 10,
+  maxAttachmentNames: 10,
+};
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extra } });
@@ -344,6 +355,7 @@ function serialize(row) {
     contact: row.contact || '',
     status: row.status,
     source: row.source || '',
+    subject: row.subject || '',
     created_at: row.created_at,
     read_at: row.read_at || null,
   };
@@ -363,13 +375,13 @@ async function handleList(url, env) {
   }
   if (q) {
     const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    where.push("(name LIKE ? ESCAPE '\\' OR message LIKE ? ESCAPE '\\' OR contact LIKE ? ESCAPE '\\' OR project_type LIKE ? ESCAPE '\\')");
-    binds.push(like, like, like, like);
+    where.push("(name LIKE ? ESCAPE '\\' OR message LIKE ? ESCAPE '\\' OR contact LIKE ? ESCAPE '\\' OR project_type LIKE ? ESCAPE '\\' OR subject LIKE ? ESCAPE '\\')");
+    binds.push(like, like, like, like, like);
   }
   const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
   const rows = await env.DB.prepare(
-    `SELECT id, name, project_type, contact, status, created_at,
+    `SELECT id, name, project_type, contact, status, source, subject, created_at,
             substr(message, 1, 180) AS message
      FROM messages ${clause}
      ORDER BY created_at DESC, id DESC
@@ -439,9 +451,162 @@ async function handleDelete(id, env) {
   return json({ ok: true });
 }
 
+/* ---------- email: Cloudflare Email Routing → Email Worker ---------- */
+
+function htmlToText(html) {
+  return String(html || '')
+    .replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|tr|li|h[1-6]|blockquote)>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, d) => {
+      const n = Number(d);
+      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '';
+    })
+    .replace(/&amp;/gi, '&')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function mailbox(value) {
+  if (!value || typeof value !== 'object') return { name: '', address: '' };
+  if (value.address === undefined && Array.isArray(value.group) && value.group.length) {
+    return mailbox(value.group[0]);
+  }
+  return { name: str(value.name), address: str(value.address) };
+}
+
+function emailAllowedTo(env) {
+  return String(env.EMAIL_ALLOWED_TO || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+async function emailRateExceeded(env, sender) {
+  const ipHash = await hashIp(`email:${sender.toLowerCase()}`, env.IP_SALT || env.ADMIN_TOKEN);
+  const threshold = new Date(Date.now() - EMAIL_LIMITS.rateWindowMinutes * 60 * 1000).toISOString();
+  const recent = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM messages WHERE ip_hash = ? AND created_at > ?'
+  )
+    .bind(ipHash, threshold)
+    .first();
+  return { ipHash, exceeded: (recent?.n || 0) >= EMAIL_LIMITS.rateMax };
+}
+
+async function storeEmailRow(env, row) {
+  try {
+    return await env.DB.prepare(
+      `INSERT INTO messages (name, project_type, message, contact, source, user_agent, ip_hash, subject)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(row.name, row.projectType, row.message, row.contact, row.source, row.userAgent, row.ipHash, row.subject)
+      .run();
+  } catch (err) {
+    // database lama belum menjalankan migrasi 0002 (kolom subject belum ada)
+    console.error('rakit-inbox email: insert dengan subject gagal, coba tanpa kolom subject', err && err.message);
+    const fallback = row.subject ? `Subjek: ${row.subject}\n\n${row.message}` : row.message;
+    return env.DB.prepare(
+      `INSERT INTO messages (name, project_type, message, contact, source, user_agent, ip_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(row.name, row.projectType, fallback, row.contact, row.source, row.userAgent, row.ipHash)
+      .run();
+  }
+}
+
+async function handleEmail(message, env) {
+  const to = str(message.to).toLowerCase();
+  const allowed = emailAllowedTo(env);
+  if (allowed.length && !allowed.includes(to)) {
+    message.setReject('Alamat tujuan tidak diizinkan untuk inbox ini.');
+    return;
+  }
+  if (message.rawSize > EMAIL_LIMITS.rawBytes) {
+    message.setReject('Email terlalu besar untuk diproses inbox.');
+    return;
+  }
+
+  const headerSubject = clean(message.headers.get('subject') || '', EMAIL_LIMITS.subject);
+  const senderFallback = str(message.from).toLowerCase();
+  const rate = await emailRateExceeded(env, senderFallback || 'unknown');
+  if (rate.exceeded) {
+    message.setReject('Terlalu banyak email dari alamat ini dalam waktu singkat.');
+    return;
+  }
+
+  let parsed = null;
+  try {
+    parsed = await PostalMime.parse(await new Response(message.raw).arrayBuffer());
+  } catch (err) {
+    console.error('rakit-inbox email: gagal parse MIME', err && err.message);
+  }
+
+  const from = mailbox(parsed?.from);
+  const sender = (from.address || senderFallback || '').toLowerCase();
+  const subject = clean(parsed?.subject || headerSubject, EMAIL_LIMITS.subject) || '(tanpa subjek)';
+  const name =
+    clean(from.name, EMAIL_LIMITS.fromName) ||
+    clean(sender.split('@')[0] || 'Email masuk', EMAIL_LIMITS.name) ||
+    'Email masuk';
+
+  let body = clean(parsed?.text || '', EMAIL_LIMITS.message);
+  if (!body && parsed?.html) body = clean(htmlToText(parsed.html), EMAIL_LIMITS.message);
+  if (!body) body = '(Email tidak memiliki isi teks. Buka email aslinya untuk melihat konten HTML.)';
+
+  const attachments = Array.isArray(parsed?.attachments) ? parsed.attachments : [];
+  if (attachments.length) {
+    const names = attachments
+      .slice(0, EMAIL_LIMITS.maxAttachmentNames)
+      .map((a) => clean(a?.filename || '', 80) || '(tanpa nama)');
+    const more = attachments.length > names.length ? ` dan ${attachments.length - names.length} lainnya` : '';
+    body = `${body}\n\nLampiran (${attachments.length}, isi tidak disimpan): ${names.join(', ')}${more}`;
+    body = clean(body, EMAIL_LIMITS.message + 400);
+  }
+
+  const row = {
+    name,
+    projectType: 'Email masuk',
+    message: body,
+    contact: sender || null,
+    source: clean(`email → ${to}`, LIMITS.source),
+    userAgent: clean(message.headers.get('user-agent') || '', 300) || null,
+    ipHash: rate.ipHash,
+    subject,
+  };
+
+  const result = await storeEmailRow(env, row);
+  console.log(`rakit-inbox email: tersimpan #${result?.meta?.last_row_id} dari ${sender || '?'} ke ${to}`);
+
+  const forwardTo = str(env.EMAIL_FORWARD_TO);
+  if (forwardTo) {
+    try {
+      await message.forward(forwardTo);
+    } catch (err) {
+      console.error('rakit-inbox email: forward gagal', err && err.message);
+    }
+  }
+}
+
 /* ---------- router ---------- */
 
 export default {
+  async email(message, env, ctx) {
+    try {
+      await handleEmail(message, env);
+    } catch (err) {
+      console.error('rakit-inbox email error', err && err.stack ? err.stack : err);
+      // jangan lempar error agar email tidak dipantulkan (bounce) ke pengirim
+    }
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     const { pathname } = url;

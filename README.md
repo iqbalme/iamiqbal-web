@@ -21,7 +21,7 @@ Website statis (HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa build
 │       ├── android-dapursehat-1..4.svg
 │       └── android-kasira-1..4.svg
 ├── worker/                 # Backend inbox brief, folder terpisah (Cloudflare Worker ATAU VPS)
-│   ├── src/index.js        # API: POST /api/brief, inbox admin, status read/unread
+│   ├── src/index.js        # API: POST /api/brief, inbox admin, status read/unread, handler email (Cloudflare)
 │   ├── src/admin.js        # Halaman inbox admin (/admin)
 │   ├── server/vps.mjs      # Server Node.js + SQLite untuk VPS
 │   ├── migrations/         # Skema tabel (D1 / SQLite)

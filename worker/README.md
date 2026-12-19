@@ -18,9 +18,10 @@ worker/
 ├── wrangler.toml           # konfigurasi Cloudflare Worker, binding D1, origin
 ├── package.json            # skrip npm (dev, deploy, migrasi, vps)
 ├── migrations/
-│   └── 0001_init.sql       # tabel messages
+│   ├── 0001_init.sql       # tabel messages
+│   └── 0002_email.sql      # kolom subject untuk email masuk
 ├── src/
-│   ├── index.js            # API + routing (dipakai Worker maupun VPS)
+│   ├── index.js            # API + routing + handler email (Cloudflare) — dipakai Worker maupun VPS
 │   └── admin.js            # halaman inbox admin (HTML tunggal)
 ├── server/
 │   └── vps.mjs             # server Node.js untuk VPS + adapter SQLite
@@ -271,6 +272,7 @@ Lalu endpoint di formulir menjadi `https://api.iamiqbal.web.id/api/brief`.
 | Metode | Path | Akses | Keterangan |
 |---|---|---|---|
 | `POST` | `/api/brief` | publik (CORS) | Menerima brief dari formulir. Body JSON `{ nama, jenis, pesan, kontak, www, sumber }` atau form-urlencoded. |
+| `email` | handler Worker | Cloudflare Email Routing | Menerima email yang diteruskan aturan Email Routing, mem-parse isi (postal-mime), lalu menyimpannya ke inbox sebagai **Email masuk** (nama & alamat pengirim, subjek, isi teks, alamat tujuan). Lampiran tidak disimpan, hanya nama berkasnya. Panduan lengkap: [`guide.md` bagian C](guide.md#c-tangkap-email-masuk-via-email-routing-khusus-cloudflare). |
 | `GET` | `/` | publik | Info layanan. |
 | `GET` | `/admin` | halaman | Halaman inbox admin (login username/password). |
 | `POST` | `/api/login` | same-origin | Body `{ "username": "...", "password": "..." }`. Sukses → cookie `rakit_session` (HttpOnly, SameSite=Strict, 12 jam). |
@@ -313,6 +315,7 @@ curl https://rakit-inbox.<subdomain>.workers.dev/api/inbox \
 - **Honeypot** field `www` — kalau terisi (bot), server membalas sukses palsu tanpa menyimpan.
 - **Rate limit** per IP (di-hash SHA-256, bukan disimpan mentah): maksimal 5 brief per 10 menit.
 - **Batas ukuran body** 24 KB.
+- **Email masuk** (Cloudflare): maksimal 20 MB per email, 40 email per pengirim per 10 menit, tujuan bisa dibatasi lewat `EMAIL_ALLOWED_TO` (opsional, dipisah koma), dan salinan bisa diteruskan ke alamat terverifikasi lewat `EMAIL_FORWARD_TO` (opsional). Teks HTML diubah jadi teks biasa bila email tidak punya bagian teks.
 - **Login admin**: username & password dienv dibandingkan constant-time. Berhasil → cookie sesi `rakit_session` bertanda tangan HMAC-SHA256 (HttpOnly, SameSite=Strict, 12 jam, `Secure` di HTTPS). Tidak ada token/password yang disimpan di browser.
 - **Batas percobaan login**: 10 kali gagal per 15 menit per IP → 429 "Terlalu banyak percobaan login. Coba lagi 15 menit lagi."
 - **Bearer token** (`ADMIN_TOKEN`, opsional) dibandingkan constant-time untuk kebutuhan skrip.
@@ -336,15 +339,16 @@ Untuk mencoba dari situs statis di mesin sendiri, jalankan server statis di port
 
 ## Struktur data
 
-Tabel `messages` (D1 di mode Cloudflare, SQLite di mode VPS — skemanya sama, dari `migrations/0001_init.sql`):
+Tabel `messages` (D1 di mode Cloudflare, SQLite di mode VPS — skemanya sama, dari `migrations/0001_init.sql` + `0002_email.sql`). Server VPS menerapkan migrasi yang belum dijalankan secara otomatis saat start (dicatat di tabel `_migrations`); di Cloudflare jalankan `npm run db:migrate`.
 
 | Kolom | Keterangan |
 |---|---|
 | `id` | ID brief |
-| `name`, `project_type`, `message`, `contact` | Isi brief |
+| `name`, `project_type`, `message`, `contact` | Isi brief / email |
+| `subject` | Subjek email (hanya untuk email masuk; kosong untuk brief formulir) |
 | `status` | `unread` atau `read` |
 | `created_at`, `read_at` | Waktu masuk & waktu pertama dibaca (UTC, ISO 8601) |
-| `source`, `user_agent`, `ip_hash` | Info tambahan untuk audit ringan |
+| `source`, `user_agent`, `ip_hash` | Info tambahan untuk audit ringan (`source` email berisi `email → alamat@tujuan`) |
 
 ## Biaya
 

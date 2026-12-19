@@ -10,9 +10,18 @@ database_name = "rakit-inbox"
 database_id = "7004f881-6643-420f-b339-533f6ec0ef77"
 migrations_dir = "migrations"
 
+# Opsional: routing rule Email Routing "Send to a Worker" dikelola dari sini
+# (butuh Wrangler 4.113+; versi Anda 4.176). Hapus tanda # pada salah satu contoh,
+# sesuaikan alamatnya, lalu jalankan `npm run deploy`.
+#   Satu/beberapa alamat:  addresses = ["admin@iamiqbal.web.id", "halo@iamiqbal.web.id"]
+#   Semua alamat domain:   addresses = ["*@iamiqbal.web.id"]
+# Catatan: `*@iamiqbal.web.id` hanya untuk apex domain, bukan subdomain.
+addresses = ["*@iamiqbal.web.id"]
+
 [vars]
 # Origin yang boleh mengirim brief. Pisahkan dengan koma, atau pakai "*" untuk semua.
 ALLOWED_ORIGIN = "https://iamiqbal.web.id,https://www.iamiqbal.web.id"
+#EMAIL_FORWARD_TO = "webcracking@gmail.com"
 # Rahasia TIDAK ditulis di sini. Pasang lewat `wrangler secret put`:
 #   ADMIN_USER, ADMIN_PASS, SESSION_SECRET  (wajib untuk login /admin)
 #   IP_SALT, ADMIN_TOKEN                    (opsional)

@@ -16,6 +16,9 @@
     "tail": "wrangler tail",
     "vps": "node --env-file-if-exists=.env server/vps.mjs"
   },
+  "dependencies": {
+    "postal-mime": "^4.2.1"
+  },
   "devDependencies": {
     "wrangler": "^4.0.0"
   }

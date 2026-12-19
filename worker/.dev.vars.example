@@ -9,3 +9,6 @@ IP_SALT=ganti-dengan-kata-acak-lain
 # Opsional: Bearer token untuk skrip/curl
 ADMIN_TOKEN=
 ALLOWED_ORIGIN=http://localhost:8000,http://127.0.0.1:8000
+# Email (opsional, untuk uji Email Worker lokal)
+EMAIL_ALLOWED_TO=
+EMAIL_FORWARD_TO=
