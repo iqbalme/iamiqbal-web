@@ -16,12 +16,12 @@ migrations_dir = "migrations"
 #   Satu/beberapa alamat:  addresses = ["admin@iamiqbal.web.id", "halo@iamiqbal.web.id"]
 #   Semua alamat domain:   addresses = ["*@iamiqbal.web.id"]
 # Catatan: `*@iamiqbal.web.id` hanya untuk apex domain, bukan subdomain.
-addresses = ["*@iamiqbal.web.id"]
+# addresses = ["*@iamiqbal.web.id"]
 
 [vars]
 # Origin yang boleh mengirim brief. Pisahkan dengan koma, atau pakai "*" untuk semua.
 ALLOWED_ORIGIN = "https://iamiqbal.web.id,https://www.iamiqbal.web.id"
-#EMAIL_FORWARD_TO = "webcracking@gmail.com"
+# EMAIL_FORWARD_TO = "webcracking@gmail.com"
 # Rahasia TIDAK ditulis di sini. Pasang lewat `wrangler secret put`:
 #   ADMIN_USER, ADMIN_PASS, SESSION_SECRET  (wajib untuk login /admin)
 #   IP_SALT, ADMIN_TOKEN                    (opsional)
