@@ -1,3 +1,4 @@
 ﻿User-agent: *
 Allow: /
+
 Sitemap: https://iamiqbal.web.id/sitemap.xml

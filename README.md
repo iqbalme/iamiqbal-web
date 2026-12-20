@@ -11,7 +11,7 @@ Website statis (HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa build
 ├── assets/
 │   ├── css/style.css       # Semua gaya (tema, komponen, lightbox, responsif)
 │   ├── js/main.js          # Reveal, menu mobile, filter, lightbox, formulir brief
-│   └── img/                # 32 gambar contoh portofolio (SVG)
+│   └── img/                # 32 gambar contoh portofolio (SVG) + og-cover.png (1200×630)
 │       ├── web-arunika-1..4.svg
 │       ├── web-tokorasa-1..4.svg
 │       ├── web-sagara-1..4.svg
@@ -63,7 +63,7 @@ Website statis (HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa build
 - **Endpoint brief:** isi atribut `data-endpoint` pada `<form id="briefForm">` di `index.html` dengan URL Worker, mis. `https://rakit-inbox.<subdomain>.workers.dev/api/brief`. Lihat `worker/README.md` untuk langkah deploy. Selama kosong, formulir otomatis memakai `mailto:`.
 - **Warna & font:** semua token ada di `:root` pada `assets/css/style.css` (`--lime`, `--bg`, `--surface`, dst.).
 - **Teks & angka statistik:** langsung di `index.html`.
-- **Meta/SEO:** perbarui `<title>`, `<meta name="description">`, dan `sitemap.xml`/`robots.txt` bila domain berubah.
+- **Meta/SEO:** perbarui `<title>`, `<meta name="description">`, canonical, Open Graph/Twitter, JSON-LD, `sitemap.xml` (termasuk `lastmod`), dan `robots.txt` bila domain atau konten berubah. Gambar bagikan sosial ada di `assets/img/og-cover.png` (1200×630).
 
 ## Menjalankan
 
