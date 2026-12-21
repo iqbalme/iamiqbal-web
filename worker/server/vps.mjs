@@ -22,6 +22,8 @@ const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const IP_SALT = process.env.IP_SALT || '';
 const ALLOWED_ORIGIN =
   process.env.ALLOWED_ORIGIN || 'https://iamiqbal.web.id,https://www.iamiqbal.web.id';
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || '';
 const MAX_BODY = 1024 * 1024; // 1 MB, diproteksi lagi di dalam Worker (24 KB untuk /api/brief)
 
 if (!ADMIN_USER || !ADMIN_PASS) {
@@ -100,7 +102,17 @@ const DB = {
   },
 };
 
-const env = { DB, ADMIN_USER, ADMIN_PASS, SESSION_SECRET, ADMIN_TOKEN, IP_SALT, ALLOWED_ORIGIN };
+const env = {
+  DB,
+  ADMIN_USER,
+  ADMIN_PASS,
+  SESSION_SECRET,
+  ADMIN_TOKEN,
+  IP_SALT,
+  ALLOWED_ORIGIN,
+  TELEGRAM_BOT_TOKEN,
+  TELEGRAM_CHAT_ID,
+};
 
 /* ---------- HTTP → Fetch API (Request/Response milik Worker) ---------- */
 

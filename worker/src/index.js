@@ -262,6 +262,37 @@ function clientIp(request) {
   return request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
 }
 
+/* ---------- notifikasi Telegram ---------- */
+
+function notifyTelegram(env, text) {
+  const token = str(env.TELEGRAM_BOT_TOKEN);
+  const chatId = str(env.TELEGRAM_CHAT_ID);
+  if (!token || !chatId) return Promise.resolve();
+  const pesan = clean(text, 4000);
+  return fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text: pesan, disable_web_page_preview: true }),
+  })
+    .then(async (res) => {
+      if (!res.ok) {
+        const detail = await res.text().catch(() => '');
+        console.error(`rakit-inbox telegram: gagal kirim (${res.status}) ${detail.slice(0, 300)}`);
+      }
+    })
+    .catch((err) => {
+      console.error('rakit-inbox telegram: error', err && err.message ? err.message : err);
+    });
+}
+
+function jalankanLatar(ctx, promise) {
+  if (ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(promise);
+    return;
+  }
+  return promise;
+}
+
 /* ---------- public: POST /api/brief ---------- */
 
 async function readPayload(request) {
@@ -287,7 +318,7 @@ async function readPayload(request) {
   return { error: 'unsupported_type' };
 }
 
-async function handleBrief(request, env) {
+async function handleBrief(request, env, ctx) {
   const payload = await readPayload(request);
   if (payload.error === 'too_large') return json({ ok: false, error: 'Brief terlalu panjang.' }, 413);
   if (payload.error) return json({ ok: false, error: 'Format data tidak dikenali.' }, 415);
@@ -339,6 +370,17 @@ async function handleBrief(request, env) {
   const row = await env.DB.prepare('SELECT id, created_at FROM messages WHERE id = ?')
     .bind(result.meta.last_row_id)
     .first();
+
+  const teks = [
+    `📥 Brief baru #${row.id}`,
+    `Nama: ${name}`,
+    `Jenis: ${projectType}`,
+    `Kontak: ${contact || '-'}`,
+    `Sumber: ${source || '-'}`,
+    '',
+    message.slice(0, 1500),
+  ].join('\n');
+  await Promise.resolve(jalankanLatar(ctx, notifyTelegram(env, teks))).catch(() => {});
 
   return json({ ok: true, id: row.id, received_at: row.created_at }, 201);
 }
@@ -546,7 +588,7 @@ async function storeEmailRow(env, row) {
   }
 }
 
-async function handleEmail(message, env) {
+async function handleEmail(message, env, ctx) {
   const to = str(message.to).toLowerCase();
   const allowed = emailAllowedTo(env);
   if (allowed.length && !allowed.includes(to)) {
@@ -609,6 +651,16 @@ async function handleEmail(message, env) {
   const result = await storeEmailRow(env, row);
   console.log(`rakit-inbox email: tersimpan #${result?.meta?.last_row_id} dari ${sender || '?'} ke ${to}`);
 
+  const teksEmail = [
+    `📧 Email masuk #${result?.meta?.last_row_id || '?'}`,
+    `Dari: ${name} <${sender || '?'}>`,
+    `Ke: ${to || '-'}`,
+    `Subjek: ${subject}`,
+    '',
+    body.slice(0, 1500),
+  ].join('\n');
+  jalankanLatar(ctx, notifyTelegram(env, teksEmail));
+
   const forwardTo = str(env.EMAIL_FORWARD_TO);
   if (forwardTo) {
     try {
@@ -624,15 +676,15 @@ async function handleEmail(message, env) {
 export default {
   async email(message, env, ctx) {
     try {
-      await handleEmail(message, env);
+      await handleEmail(message, env, ctx);
     } catch (err) {
       console.error('rakit-inbox email error', err && err.stack ? err.stack : err);
       // jangan lempar error agar email tidak dipantulkan (bounce) ke pengirim
     }
   },
 
-  async fetch(request, env) {
-    const response = await handleRequest(request, env);
+  async fetch(request, env, ctx) {
+    const response = await handleRequest(request, env, ctx);
     const headers = new Headers(response.headers);
     headers.set('x-robots-tag', 'noindex, nofollow, noarchive, nosnippet');
     return new Response(response.body, {
@@ -643,7 +695,7 @@ export default {
   },
 };
 
-async function handleRequest(request, env) {
+async function handleRequest(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
     const method = request.method.toUpperCase();
@@ -669,7 +721,7 @@ async function handleRequest(request, env) {
 
       // POST /api/brief — publik (dari situs statis)
       if (pathname === '/api/brief' && method === 'POST') {
-        const res = await handleBrief(request, env);
+        const res = await handleBrief(request, env, ctx);
         res.headers.set('cache-control', 'no-store');
         for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
         return res;

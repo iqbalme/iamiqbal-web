@@ -12,3 +12,6 @@ ALLOWED_ORIGIN=http://localhost:8000,http://127.0.0.1:8000
 # Email (opsional, untuk uji Email Worker lokal)
 EMAIL_ALLOWED_TO=
 EMAIL_FORWARD_TO=
+# Notifikasi Telegram (opsional)
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
