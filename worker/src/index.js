@@ -632,6 +632,18 @@ export default {
   },
 
   async fetch(request, env) {
+    const response = await handleRequest(request, env);
+    const headers = new Headers(response.headers);
+    headers.set('x-robots-tag', 'noindex, nofollow, noarchive, nosnippet');
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  },
+};
+
+async function handleRequest(request, env) {
     const url = new URL(request.url);
     const { pathname } = url;
     const method = request.method.toUpperCase();
@@ -642,6 +654,14 @@ export default {
     }
 
     try {
+      // crawler: larang indeks seluruh host worker
+      if (pathname === '/robots.txt' && method === 'GET') {
+        return new Response('User-agent: *\nDisallow: /\n', {
+          status: 200,
+          headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+        });
+      }
+
       // health / info
       if (pathname === '/' && method === 'GET') {
         return json({ ok: true, service: 'rakit-inbox', admin: '/admin' }, 200, cors);
@@ -741,5 +761,4 @@ export default {
       console.error('rakit-inbox error', err && err.stack ? err.stack : err);
       return json({ ok: false, error: 'Terjadi kesalahan di server.' }, 500, cors);
     }
-  },
-};
+}
