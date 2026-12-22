@@ -7,10 +7,14 @@ Website statis (HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa build
 ```
 .
 ├── index.html              # Seluruh halaman: hero, layanan, portofolio, proses, kontak, footer, lightbox
+├── ppdb.html               # Landing page produk PPDB Online
+├── jurnal-mengajar.html    # Landing page produk Jurnal Mengajar
 ├── 404.html                # Halaman error
 ├── assets/
 │   ├── css/style.css       # Semua gaya (tema, komponen, lightbox, responsif)
+│   ├── css/landing.css     # Gaya tambahan untuk landing page produk
 │   ├── js/main.js          # Reveal, menu mobile, filter, lightbox, formulir brief
+│   ├── js/landing.js       # Interaksi landing page produk
 │   └── img/                # gambar portofolio + og-cover.png (1200×630)
 │       ├── web-arunika-1..4.svg
 │       ├── web-ppdb-1..7.png
