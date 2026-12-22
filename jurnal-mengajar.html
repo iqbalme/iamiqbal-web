@@ -167,15 +167,21 @@
       </div>
       <div class="lp-showcase">
         <figure class="reveal">
-          <img src="assets/img/web-jurnal-8.png" alt="Formulir input jurnal mengajar dengan presensi dan dokumentasi" width="1880" height="908" loading="lazy">
+          <button type="button" class="lp-showcase-media" data-lightbox="jurnal" data-tag="Jurnal Mengajar" data-src="assets/img/web-jurnal-8.png" data-title="Jurnal Mengajar — Input jurnal" data-caption="Formulir jurnal per pertemuan lengkap dengan presensi dan foto kegiatan." aria-label="Perbesar gambar input jurnal Jurnal Mengajar">
+            <img src="assets/img/web-jurnal-8.png" alt="Formulir input jurnal mengajar dengan presensi dan dokumentasi" width="1880" height="908" loading="lazy">
+          </button>
           <figcaption><strong>Input jurnal</strong><span>Formulir jurnal per pertemuan lengkap dengan presensi dan foto kegiatan.</span></figcaption>
         </figure>
         <figure class="reveal" style="--delay:80ms">
-          <img src="assets/img/web-jurnal-10.png" alt="Halaman rekap kehadiran siswa Jurnal Mengajar" width="1885" height="902" loading="lazy">
+          <button type="button" class="lp-showcase-media" data-lightbox="jurnal" data-tag="Jurnal Mengajar" data-src="assets/img/web-jurnal-10.png" data-title="Jurnal Mengajar — Rekap kehadiran" data-caption="Ringkasan hadir, sakit, izin, dan alfa per siswa dalam satu tabel." aria-label="Perbesar gambar rekap kehadiran Jurnal Mengajar">
+            <img src="assets/img/web-jurnal-10.png" alt="Halaman rekap kehadiran siswa Jurnal Mengajar" width="1885" height="902" loading="lazy">
+          </button>
           <figcaption><strong>Rekap kehadiran</strong><span>Ringkasan hadir, sakit, izin, dan alfa per siswa dalam satu tabel.</span></figcaption>
         </figure>
         <figure class="reveal" style="--delay:160ms">
-          <img src="assets/img/web-jurnal-5.png" alt="Halaman data guru dan pengguna Jurnal Mengajar" width="1881" height="907" loading="lazy">
+          <button type="button" class="lp-showcase-media" data-lightbox="jurnal" data-tag="Jurnal Mengajar" data-src="assets/img/web-jurnal-5.png" data-title="Jurnal Mengajar — Data guru &amp; pengguna" data-caption="Kelola akun, peran, dan penugasan mengajar dengan tertib." aria-label="Perbesar gambar data guru Jurnal Mengajar">
+            <img src="assets/img/web-jurnal-5.png" alt="Halaman data guru dan pengguna Jurnal Mengajar" width="1881" height="907" loading="lazy">
+          </button>
           <figcaption><strong>Data guru &amp; pengguna</strong><span>Kelola akun, peran, dan penugasan mengajar dengan tertib.</span></figcaption>
         </figure>
       </div>
@@ -266,6 +272,43 @@
   </div>
 </footer>
 
-<script src="assets/js/landing.js"></script>
+<!-- ================= LIGHTBOX ================= -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+  <div class="lb-backdrop" data-lb-close></div>
+  <div class="lb-top">
+    <div class="lb-meta">
+      <span class="lb-tag" id="lbTag">Jurnal Mengajar</span>
+      <h3 class="lb-title" id="lbTitle">Judul</h3>
+    </div>
+    <div class="lb-tools">
+      <span class="lb-counter"><b id="lbIndex">1</b> / <span id="lbTotal">3</span></span>
+      <button class="lb-close" type="button" data-lb-close aria-label="Tutup pratinjau (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="lb-stage">
+    <button class="lb-nav lb-prev" type="button" id="lbPrev" aria-label="Gambar sebelumnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <figure class="lb-figure">
+      <div class="lb-img-wrap">
+        <img id="lbImg" src="" alt="">
+      </div>
+      <figcaption class="lb-caption" id="lbCaption"></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" type="button" id="lbNext" aria-label="Gambar berikutnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <div class="lb-bottom">
+    <div class="lb-thumbs" id="lbThumbs" aria-label="Semua gambar dalam proyek ini"></div>
+    <p class="lb-hint">Gunakan tombol ← → atau geser untuk berpindah gambar · Esc untuk menutup</p>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
 </body>
 </html>

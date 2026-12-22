@@ -167,15 +167,21 @@
       </div>
       <div class="lp-showcase">
         <figure class="reveal">
-          <img src="assets/img/web-ppdb-4.png" alt="Formulir pendaftaran PPDB Online bertahap" width="1521" height="902" loading="lazy">
+          <button type="button" class="lp-showcase-media" data-lightbox="ppdb" data-tag="PPDB Online" data-src="assets/img/web-ppdb-4.png" data-title="PPDB Online — Formulir pendaftaran" data-caption="Lima tahap pengisian dengan panduan dan validasi di setiap langkah." aria-label="Perbesar gambar formulir pendaftaran PPDB Online">
+            <img src="assets/img/web-ppdb-4.png" alt="Formulir pendaftaran PPDB Online bertahap" width="1521" height="902" loading="lazy">
+          </button>
           <figcaption><strong>Formulir pendaftaran</strong><span>Lima tahap pengisian dengan panduan dan validasi di setiap langkah.</span></figcaption>
         </figure>
         <figure class="reveal" style="--delay:80ms">
-          <img src="assets/img/web-ppdb-2.png" alt="Halaman statistik pendaftar PPDB Online" width="1527" height="906" loading="lazy">
+          <button type="button" class="lp-showcase-media" data-lightbox="ppdb" data-tag="PPDB Online" data-src="assets/img/web-ppdb-2.png" data-title="PPDB Online — Statistik pendaftar" data-caption="Ringkasan status verifikasi dan grafik asal sekolah yang transparan." aria-label="Perbesar gambar statistik pendaftar PPDB Online">
+            <img src="assets/img/web-ppdb-2.png" alt="Halaman statistik pendaftar PPDB Online" width="1527" height="906" loading="lazy">
+          </button>
           <figcaption><strong>Statistik pendaftar</strong><span>Ringkasan status verifikasi dan grafik asal sekolah yang transparan.</span></figcaption>
         </figure>
         <figure class="reveal" style="--delay:160ms">
-          <img src="assets/img/web-ppdb-6.png" alt="Panel data pendaftar PPDB Online untuk panitia" width="1906" height="906" loading="lazy">
+          <button type="button" class="lp-showcase-media" data-lightbox="ppdb" data-tag="PPDB Online" data-src="assets/img/web-ppdb-6.png" data-title="PPDB Online — Data pendaftar" data-caption="Pencarian, filter status, verifikasi massal, dan ekspor CSV untuk panitia." aria-label="Perbesar gambar data pendaftar PPDB Online">
+            <img src="assets/img/web-ppdb-6.png" alt="Panel data pendaftar PPDB Online untuk panitia" width="1906" height="906" loading="lazy">
+          </button>
           <figcaption><strong>Data pendaftar</strong><span>Pencarian, filter status, verifikasi massal, dan ekspor CSV untuk panitia.</span></figcaption>
         </figure>
       </div>
@@ -266,6 +272,43 @@
   </div>
 </footer>
 
-<script src="assets/js/landing.js"></script>
+<!-- ================= LIGHTBOX ================= -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+  <div class="lb-backdrop" data-lb-close></div>
+  <div class="lb-top">
+    <div class="lb-meta">
+      <span class="lb-tag" id="lbTag">PPDB Online</span>
+      <h3 class="lb-title" id="lbTitle">Judul</h3>
+    </div>
+    <div class="lb-tools">
+      <span class="lb-counter"><b id="lbIndex">1</b> / <span id="lbTotal">3</span></span>
+      <button class="lb-close" type="button" data-lb-close aria-label="Tutup pratinjau (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="lb-stage">
+    <button class="lb-nav lb-prev" type="button" id="lbPrev" aria-label="Gambar sebelumnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <figure class="lb-figure">
+      <div class="lb-img-wrap">
+        <img id="lbImg" src="" alt="">
+      </div>
+      <figcaption class="lb-caption" id="lbCaption"></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" type="button" id="lbNext" aria-label="Gambar berikutnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <div class="lb-bottom">
+    <div class="lb-thumbs" id="lbThumbs" aria-label="Semua gambar dalam proyek ini"></div>
+    <p class="lb-hint">Gunakan tombol ← → atau geser untuk berpindah gambar · Esc untuk menutup</p>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
 </body>
 </html>

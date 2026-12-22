@@ -39,7 +39,11 @@
 .lp-showcase{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .lp-showcase figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .35s,border-color .35s}
 .lp-showcase figure:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.2)}
-.lp-showcase img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top center;border-bottom:1px solid var(--line);background:#0e1116}
+.lp-showcase-media{position:relative;display:block;width:100%;padding:0;border:0;background:#0e1116;cursor:zoom-in;overflow:hidden}
+.lp-showcase-media img{width:100%;height:auto;border-bottom:1px solid var(--line);background:#0e1116;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.lp-showcase-media:hover img{transform:scale(1.025)}
+.lp-showcase-media::after{content:'Perbesar ⤢';position:absolute;right:12px;bottom:12px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;padding:8px 12px;border-radius:999px;background:var(--lime);color:var(--lime-ink);font-weight:500;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.lp-showcase-media:hover::after,.lp-showcase-media:focus-visible::after{opacity:1;transform:none}
 .lp-showcase figcaption{padding:18px 20px 20px}
 .lp-showcase strong{display:block;font-family:var(--font-display);font-weight:600;font-size:18px;letter-spacing:-.015em;margin-bottom:5px}
 .lp-showcase span{display:block;color:var(--muted);font-size:13.5px;line-height:1.6}
