@@ -219,6 +219,8 @@ h1,h2,h3,h4{font-family:var(--font-display);text-wrap:balance}
 .project-body p{color:var(--ink-soft);font-size:14.5px;line-height:1.7;flex:1}
 .chips{margin-top:18px;display:flex;gap:7px;flex-wrap:wrap}
 .chip{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.04em;padding:6px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:#a9adb7}
+.chip-demo{display:inline-flex;align-items:center;gap:5px;background:var(--lime);border-color:var(--lime);color:var(--lime-ink);font-weight:600;text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s,filter .2s}
+.chip-demo:hover,.chip-demo:focus-visible{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 8px 18px -10px rgba(214,242,75,.7)}
 .portfolio-note{margin-top:26px;font-size:12.5px;color:var(--muted);font-family:var(--font-mono);letter-spacing:.02em}
 
 /* ---------- process ---------- */

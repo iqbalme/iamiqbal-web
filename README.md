@@ -11,11 +11,11 @@ Website statis (HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa build
 ├── assets/
 │   ├── css/style.css       # Semua gaya (tema, komponen, lightbox, responsif)
 │   ├── js/main.js          # Reveal, menu mobile, filter, lightbox, formulir brief
-│   └── img/                # 32 gambar contoh portofolio (SVG) + og-cover.png (1200×630)
+│   └── img/                # gambar portofolio + og-cover.png (1200×630)
 │       ├── web-arunika-1..4.svg
-│       ├── web-tokorasa-1..4.svg
+│       ├── web-ppdb-1..7.png
 │       ├── web-sagara-1..4.svg
-│       ├── web-jurnal-mengajar-1..4.svg
+│       ├── web-jurnal-1..12.png
 │       ├── web-ikatan-alumni-1..4.svg
 │       ├── android-uslub-araby-1..4.svg
 │       ├── android-dapursehat-1..4.svg
@@ -44,17 +44,17 @@ Website statis (HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa build
 | --- | --- |
 | Hero | Judul, ringkasan layanan, statistik, kolase contoh tampilan web + Android |
 | Layanan | Aplikasi Desktop, Website & Web App, Aplikasi Android, plus layanan pendukung |
-| Portofolio | 8 proyek (5 website, 3 aplikasi Android), filter kategori, galeri 4 gambar per proyek |
+| Portofolio | 8 proyek (5 website, 3 aplikasi Android), filter kategori, galeri beberapa gambar per proyek |
 | Proses | 4 tahap kerja dan prinsip kerja |
 | Kontak | Email, WhatsApp (+62 856-9657-5792), jam kerja, formulir brief yang dikirim ke inbox Worker (cadangan: mailto) |
 | Footer | Navigasi, layanan, kontak |
 
 ## Portofolio & lightbox
 
-- Setiap kartu proyek memiliki 1 gambar sampul dan 4 thumbnail.
+- Setiap kartu proyek memiliki 1 gambar sampul dan thumbnail untuk setiap gambar galeri.
 - Semua tombol gambar memakai atribut `data-lightbox="<nama-proyek>"`, `data-src`, `data-title`, `data-caption`, dan `data-tag`.
 - Klik gambar mana pun → lightbox terbuka pada gambar tersebut. Navigasi: tombol ← →, tombol panah keyboard, tombol thumbnail, atau geser (swipe) di layar sentuh. Tutup dengan tombol ✕, klik latar, atau `Esc`.
-- Gambar adalah **mockup SVG** (bukan tangkapan layar aplikasi nyata) dan seluruh proyek bersifat contoh/fiktif.
+- Sebagian gambar adalah mockup SVG; PPDB Online dan Jurnal Mengajar memakai tangkapan layar asli (PNG).
 - Menambah proyek baru: salin satu blok `<article class="project" data-cat="web|android">` di `index.html`, ganti `data-lightbox` dan `data-src`/`data-title`/`data-caption`, lalu tambahkan berkas gambarnya di `assets/img/`.
 
 ## Kustomisasi
