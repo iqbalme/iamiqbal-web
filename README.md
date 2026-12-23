@@ -14,6 +14,9 @@ Website statis (HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa build
 │   ├── css/style.css       # Semua gaya (tema, komponen, lightbox, responsif)
 │   ├── css/landing.css     # Gaya tambahan untuk landing page produk
 │   ├── js/main.js          # Reveal, menu mobile, filter, lightbox, formulir brief
+│   ├── js/demo-modal.js    # Modal akses demo & salin kredensial
+│   ├── js/promo-video.js   # Video promosi responsif (landscape/portrait)
+│   ├── video/              # Video promosi MP4 PPDB Online & Jurnal Mengajar
 │   └── img/                # gambar portofolio + og-cover.png (1200×630)
 │       ├── web-arunika-1..4.svg
 │       ├── web-ppdb-1..7.png
@@ -58,6 +61,7 @@ Website statis (HTML, CSS, dan JavaScript murni, tanpa framework dan tanpa build
 - Semua tombol gambar memakai atribut `data-lightbox="<nama-proyek>"`, `data-src`, `data-title`, `data-caption`, dan `data-tag`.
 - Klik gambar mana pun → lightbox terbuka pada gambar tersebut. Navigasi: tombol ← →, tombol panah keyboard, tombol thumbnail, atau geser (swipe) di layar sentuh. Tutup dengan tombol ✕, klik latar, atau `Esc`.
 - Sebagian gambar adalah mockup SVG; PPDB Online dan Jurnal Mengajar memakai tangkapan layar asli (PNG).
+- Video promosi landing page tersedia dalam versi landscape (desktop/tablet) dan portrait (mobile ≤640px) di `assets/video/`, dengan poster di `assets/img/video-*.jpg`.
 - Menambah proyek baru: salin satu blok `<article class="project" data-cat="web|android">` di `index.html`, ganti `data-lightbox` dan `data-src`/`data-title`/`data-caption`, lalu tambahkan berkas gambarnya di `assets/img/`.
 
 ## Kustomisasi
