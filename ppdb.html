@@ -42,7 +42,7 @@
       <a href="index.html#portofolio">Portofolio</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-lime btn-sm" href="http://ppdb.iamiqbal.web.id" target="_blank" rel="noopener">Coba demo <span class="arrow">↗</span></a>
+      <a class="btn btn-ghost btn-sm" href="index.html#kontak">Hubungi</a>
       <button class="menu-btn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="navlinks">
         <span></span><span></span>
       </button>
@@ -60,7 +60,7 @@
         <h1 class="reveal">Pendaftaran siswa baru, rapi dari <span class="hl">formulir sampai verifikasi.</span></h1>
         <p class="hero-sub reveal">Satu sistem untuk calon siswa mendaftar dan memantau status, sementara panitia memverifikasi data, mengelola periode penerimaan, dan mengekspor laporan tanpa tumpukan berkas.</p>
         <div class="hero-actions reveal">
-          <a class="btn btn-lime" href="http://ppdb.iamiqbal.web.id" target="_blank" rel="noopener">Coba demo <span class="arrow">↗</span></a>
+          <button class="btn btn-lime" type="button" data-demo-open>Coba demo <span class="arrow">↗</span></button>
           <a class="btn btn-ghost" href="#keunggulan">Lihat keunggulan</a>
         </div>
         <div class="hero-stats reveal">
@@ -196,10 +196,8 @@
         <h2 class="sec-title">Dibangun untuk madrasah yang ingin <span class="hl">lebih tertata.</span></h2>
         <p>PPDB Online cocok untuk madrasah dan sekolah yang masih menerima pendaftaran lewat pesan pribadi atau berkas kertas. Semua data masuk ke satu tempat, bisa diperiksa panitia, dan siap dilaporkan kapan pun dibutuhkan.</p>
         <div class="hero-actions">
-          <a class="btn btn-lime" href="http://ppdb.iamiqbal.web.id" target="_blank" rel="noopener">Coba demo sekarang <span class="arrow">↗</span></a>
           <a class="btn btn-ghost" href="index.html#kontak">Diskusikan kebutuhan</a>
         </div>
-        <p class="lp-cta-note">Demo diarahkan ke ppdb.iamiqbal.web.id</p>
       </div>
       <ul class="lp-check-list reveal" style="--delay:100ms">
         <li><span><strong>Calon siswa &amp; orang tua</strong> — mendaftar dari mana saja, mengikuti panduan bertahap, dan tahu persis status pendaftarannya.</span></li>
@@ -218,38 +216,46 @@
           <div class="sec-label"><span>05</span>Akses demo</div>
           <h2 class="sec-title">Coba dengan <span class="hl">akun demo.</span></h2>
         </div>
-        <p class="sec-lead">Gunakan salah satu akses berikut di halaman demo PPDB Online untuk mencoba panel admin, operator, atau pengecekan status pendaftar.</p>
+        <p class="sec-lead">Kredensial ini juga muncul otomatis saat Anda menekan tombol <strong>Coba demo</strong>, jadi tidak perlu khawatir melewatkannya.</p>
       </div>
-      <div class="lp-accounts">
-        <div class="lp-account reveal">
-          <span class="lp-account-badge"><i></i>Admin</span>
-          <h3>Panel Admin</h3>
-          <p>Kelola data pendaftar, verifikasi, pengaturan situs, pengguna, dan periode PPDB.</p>
-          <div class="lp-credentials">
-            <div class="lp-cred"><span>Username</span><code>admin</code></div>
-            <div class="lp-cred"><span>Password</span><code>admin123</code></div>
+
+      <div class="demo-access-panel reveal">
+        <div class="demo-access-row">
+          <div class="demo-role">
+            <span class="demo-role-badge">Admin</span>
+            <h3>Panel Admin</h3>
+            <p>Kelola data pendaftar, verifikasi, pengaturan situs, pengguna, dan periode PPDB.</p>
+          </div>
+          <div class="demo-fields">
+            <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>Username</span><code>admin</code></button>
+            <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>Password</span><code>admin123</code></button>
           </div>
         </div>
-        <div class="lp-account reveal" style="--delay:80ms">
-          <span class="lp-account-badge"><i></i>Operator</span>
-          <h3>Panel Operator</h3>
-          <p>Bantu proses pendataan dan verifikasi pendaftar sesuai hak akses operator.</p>
-          <div class="lp-credentials">
-            <div class="lp-cred"><span>Username</span><code>operator</code></div>
-            <div class="lp-cred"><span>Password</span><code>operator123</code></div>
+        <div class="demo-access-row">
+          <div class="demo-role">
+            <span class="demo-role-badge">Operator</span>
+            <h3>Panel Operator</h3>
+            <p>Bantu proses pendataan dan verifikasi pendaftar sesuai hak akses operator.</p>
+          </div>
+          <div class="demo-fields">
+            <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>Username</span><code>operator</code></button>
+            <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>Password</span><code>operator123</code></button>
           </div>
         </div>
-        <div class="lp-account reveal" style="--delay:160ms">
-          <span class="lp-account-badge"><i></i>Pencarian siswa</span>
-          <h3>Cek Status Pendaftar</h3>
-          <p>Buka menu Cek Status, lalu masukkan nomor pendaftaran dan NISN berikut.</p>
-          <div class="lp-credentials">
-            <div class="lp-cred"><span>No. Pendaftaran</span><code>PPDB-20262027-4B8634</code></div>
-            <div class="lp-cred"><span>NISN</span><code>0099887702</code></div>
+        <div class="demo-access-row">
+          <div class="demo-role">
+            <span class="demo-role-badge">Pencarian siswa</span>
+            <h3>Cek Status Pendaftar</h3>
+            <p>Buka menu Cek Status, lalu masukkan nomor pendaftaran dan NISN berikut.</p>
+          </div>
+          <div class="demo-fields">
+            <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>No. Pendaftaran</span><code>PPDB-20262027-4B8634</code></button>
+            <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>NISN</span><code>0099887702</code></button>
           </div>
         </div>
       </div>
-      <p class="lp-cta-note">Buka demo di <a class="link-arrow" href="http://ppdb.iamiqbal.web.id" target="_blank" rel="noopener">ppdb.iamiqbal.web.id <span class="arrow">↗</span></a></p>
+
+      <p class="demo-access-hint reveal"><span>Untuk masuk sebagai admin, klik tulisan <strong>Masuk Admin</strong> di bagian kanan bawah halaman demo, atau buka langsung <a href="https://ppdb.iamiqbal.web.id/admin/login" target="_blank" rel="noopener">ppdb.iamiqbal.web.id/admin/login</a>.</span></p>
     </div>
   </section>
 
@@ -258,11 +264,11 @@
     <div class="wrap">
       <div class="cta-band reveal">
         <div class="cta-noise" aria-hidden="true"></div>
-        <p class="cta-kicker">Lihat langsung alurnya</p>
-        <h2>Coba PPDB Online<br>lewat <span class="hl">demo interaktif.</span></h2>
-        <p>Jelajahi halaman pendaftaran, formulir bertahap, cek status, hingga panel panitia. Atau kembali ke portofolio untuk melihat karya lainnya.</p>
+        <p class="cta-kicker">Tertarik dengan PPDB Online?</p>
+        <h2>Punya pertanyaan atau<br>ingin <span class="hl">diskusi lebih lanjut?</span></h2>
+        <p>Ceritakan kondisi madrasah Anda dan kebutuhan penerimaan siswa baru. Diskusi awal gratis dan tanpa komitmen.</p>
         <div class="cta-actions">
-          <a class="btn btn-dark" href="http://ppdb.iamiqbal.web.id" target="_blank" rel="noopener">Buka demo PPDB <span class="arrow">↗</span></a>
+          <a class="btn btn-dark" href="index.html#kontak">Hubungi saya <span class="arrow">→</span></a>
           <a class="btn btn-ghost-light" href="index.html#portofolio">Kembali ke portofolio</a>
         </div>
       </div>
@@ -295,7 +301,7 @@
             <li><a href="#keunggulan">Keunggulan</a></li>
             <li><a href="#alur">Alur daftar</a></li>
             <li><a href="#galeri">Tampilan</a></li>
-            <li><a href="#demo">Demo</a></li>
+            <li><a href="#akun-demo">Akun demo</a></li>
           </ul>
         </div>
         <div>
@@ -314,6 +320,65 @@
     </div>
   </div>
 </footer>
+
+<div class="copy-toast" id="copyToast" role="status" aria-live="polite" hidden></div>
+
+<!-- ================= MODAL AKSES DEMO ================= -->
+<div class="demo-modal" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle" hidden>
+  <div class="demo-modal-backdrop" data-demo-close></div>
+  <div class="demo-modal-panel" role="document">
+    <div class="demo-modal-head">
+      <div>
+        <p class="demo-modal-kicker">PPDB Online · Akses demo</p>
+        <h2 id="demoModalTitle">Pilih akun demo Anda</h2>
+      </div>
+      <button class="lb-close" type="button" data-demo-close aria-label="Tutup (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="demo-modal-lead">Gunakan salah satu akses berikut di halaman demo PPDB Online. Setelah menekan <strong>Buka demo PPDB</strong>, Anda akan diarahkan ke <strong>ppdb.iamiqbal.web.id</strong>.</p>
+
+    <div class="demo-access-panel">
+      <div class="demo-access-row">
+        <div class="demo-role">
+          <span class="demo-role-badge">Admin</span>
+          <h3>Panel Admin</h3>
+        </div>
+        <div class="demo-fields">
+          <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>Username</span><code>admin</code></button>
+          <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>Password</span><code>admin123</code></button>
+        </div>
+      </div>
+      <div class="demo-access-row">
+        <div class="demo-role">
+          <span class="demo-role-badge">Operator</span>
+          <h3>Panel Operator</h3>
+        </div>
+        <div class="demo-fields">
+          <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>Username</span><code>operator</code></button>
+          <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>Password</span><code>operator123</code></button>
+        </div>
+      </div>
+      <div class="demo-access-row">
+        <div class="demo-role">
+          <span class="demo-role-badge">Pencarian siswa</span>
+          <h3>Cek Status Pendaftar</h3>
+        </div>
+        <div class="demo-fields">
+          <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>No. Pendaftaran</span><code>PPDB-20262027-4B8634</code></button>
+          <button type="button" class="demo-field" data-copy title="Klik untuk menyalin"><span>NISN</span><code>0099887702</code></button>
+        </div>
+      </div>
+    </div>
+
+    <p class="demo-access-hint"><span>Untuk masuk sebagai admin, klik tulisan <strong>Masuk Admin</strong> di bagian kanan bawah halaman demo, atau buka langsung <a href="https://ppdb.iamiqbal.web.id/admin/login" target="_blank" rel="noopener">ppdb.iamiqbal.web.id/admin/login</a>.</span></p>
+
+    <div class="demo-modal-actions">
+      <span>Salin kredensial di atas, lalu buka demo</span>
+      <a class="btn btn-lime" href="http://ppdb.iamiqbal.web.id" target="_blank" rel="noopener">Buka demo PPDB <span class="arrow">↗</span></a>
+    </div>
+  </div>
+</div>
 
 <!-- ================= LIGHTBOX ================= -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
@@ -353,5 +418,6 @@
 </div>
 
 <script src="assets/js/main.js"></script>
+<script src="assets/js/demo-modal.js"></script>
 </body>
 </html>
